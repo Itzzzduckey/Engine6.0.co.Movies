@@ -1,162 +1,1166 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0a0a0f">
-<title>Dumpy Stream - Multi-API</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;--bg4:#222233;--border:rgba(255,255,255,.06);--border-hi:rgba(255,255,255,.12);--accent:#9b5cff;--accent-dim:rgba(155,92,255,.1);--success:#00e5a0;--danger:#ff4d6d;--warn:#ffbe0b;--info:#00d4ff;--text:#e8e0f5;--text2:#8a7a9e;--text3:#4a4058;--radius:4px;--mono:'JetBrains Mono',monospace;--sans:'Outfit',sans-serif;--display:'Bebas Neue',sans-serif}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior-y:contain}
-button,.movie-card,.provider-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:20}
-.sidebar-top{padding:28px 24px 24px;border-bottom:1px solid var(--border)}
-.sidebar-title{font-family:var(--display);font-size:2rem;letter-spacing:.05em;line-height:1;margin-bottom:4px}
-.sidebar-sub{font-size:.65rem;font-family:var(--mono);color:var(--text3);letter-spacing:.12em;text-transform:uppercase}
-.sidebar-nav{padding:20px 12px;flex:1;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
-.nav-label{font-size:.6rem;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text3);padding:16px 12px 6px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);font-size:.8rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;border:1px solid transparent;background:none;font-family:var(--sans);width:100%;text-align:left}
-.nav-item.active{background:var(--accent-dim);color:var(--accent);border-color:rgba(155,92,255,.2)}
-.nav-item:hover:not(.active){background:var(--bg3);color:var(--text)}
-.nav-item svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none;flex-shrink:0}
-.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border)}
-.sidebar-stat{font-size:.68rem;font-family:var(--mono);color:var(--text3);padding:6px 12px}
-.sidebar-stat span{color:var(--accent)}
-.main{display:flex;flex-direction:column;min-height:100vh;min-width:0}
-.topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(10,10,15,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10;gap:20px}
-.topbar-breadcrumb{display:flex;align-items:center;gap:8px;font-size:.75rem;font-family:var(--mono);color:var(--text3)}
-.crumb-active{color:var(--text2)}
-.search-wrap{flex:1;max-width:420px;position:relative}
-.search-wrap input{width:100%;padding:9px 14px 9px 38px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:16px;font-family:var(--sans);outline:none;transition:border-color .2s}
-.search-wrap input:focus{border-color:rgba(155,92,255,.4);box-shadow:0 0 0 3px var(--accent-dim)}
-.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
-.topbar-right{display:flex;align-items:center;gap:12px}
-.status-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.4}}
-.topbar-user{font-size:.72rem;font-family:var(--mono);color:var(--text2)}
-.content{flex:1;padding:28px 32px 60px}
-.section{display:none}
-.section.active{display:block;animation:fadeIn .3s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.section-head{display:flex;align-items:baseline;gap:12px;margin-bottom:22px}
-.section-title{font-family:var(--display);font-size:1.8rem;letter-spacing:.04em;line-height:1}
-.section-rule{flex:1;height:1px;background:var(--border)}
-.section-count{font-size:.65rem;font-family:var(--mono);color:var(--text3);letter-spacing:.1em}
-.api-status{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.api-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-size:.65rem;font-family:var(--mono);color:var(--text2)}
-.api-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
-.api-badge.online{border-color:rgba(0,229,160,.3);color:var(--success)}
-.api-badge.offline{border-color:rgba(255,77,109,.3);color:var(--danger);opacity:.6}
-.quick-play{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:28px}
-.quick-play h3{font-size:.7rem;font-family:var(--mono);font-weight:500;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
-.input-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.input-row input,.input-row select,.tv-picker select,.tv-picker input{padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:16px;font-family:var(--sans);outline:none}
-.input-row input:focus,.input-row select:focus{border-color:rgba(155,92,255,.4)}
-.btn{padding:10px 18px;border:none;border-radius:var(--radius);font-size:.75rem;font-family:var(--mono);font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.btn-primary{background:var(--accent);color:var(--bg);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-.btn-primary:hover{background:#b07aff;box-shadow:0 4px 20px rgba(155,92,255,.35)}
-.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
-.btn-secondary:hover{border-color:var(--border-hi);color:var(--text)}
-.btn-load{background:var(--bg3);color:var(--text2);border:1px solid var(--border);padding:12px 28px;min-width:160px;justify-content:center}
-.btn-load:hover{border-color:rgba(155,92,255,.3);color:var(--accent);background:var(--accent-dim)}
-.btn-load:disabled{opacity:.45;cursor:not-allowed}
-.load-more-wrap{display:flex;justify-content:center;margin-top:32px}
-.movies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:18px}
-.movie-card{background:var(--bg2);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s;border:1px solid var(--border);position:relative;user-select:none}
-.movie-card:hover{transform:translateY(-4px);border-color:rgba(155,92,255,.3);box-shadow:0 8px 28px rgba(0,0,0,.4)}
-.poster-wrap{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--bg3)}
-.movie-poster{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
-.movie-card:hover .movie-poster{transform:scale(1.05)}
-.source-badge{position:absolute;top:8px;right:8px;padding:3px 8px;background:rgba(10,10,15,.9);border:1px solid var(--border);border-radius:3px;font-size:.6rem;font-family:var(--mono);color:var(--text2);text-transform:uppercase;z-index:5}
-.source-badge.tmdb{color:var(--info);border-color:rgba(0,212,255,.3)}
-.source-badge.omdb{color:var(--warn);border-color:rgba(255,190,11,.3)}
-.source-badge.anilist{color:var(--accent);border-color:rgba(155,92,255,.3)}
-.source-badge.jikan{color:var(--success);border-color:rgba(0,229,160,.3)}
-.source-badge.kitsu{color:#ff6b9d;border-color:rgba(255,107,157,.3)}
-.resume-tag{position:absolute;left:8px;bottom:8px;z-index:5;padding:3px 8px;background:rgba(155,92,255,.92);color:var(--bg);border-radius:3px;font-size:.62rem;font-family:var(--mono);font-weight:600}
-.remove-recent{position:absolute;top:8px;left:8px;z-index:6;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:rgba(10,10,15,.9);color:var(--text2);cursor:pointer;font-size:.9rem;line-height:1}
-.remove-recent:hover{color:var(--danger);border-color:var(--danger)}
-.play-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,15,.85),transparent 55%);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;pointer-events:none}
-.movie-card:hover .play-overlay{opacity:1}
-.play-btn{width:48px;height:48px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--bg);box-shadow:0 6px 20px rgba(155,92,255,.45)}
-.movie-info{padding:10px 12px 12px}
-.movie-title{font-size:.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
-.movie-meta{display:flex;justify-content:space-between;font-size:.7rem;font-family:var(--mono);color:var(--text3)}
-.rating{color:var(--warn);font-weight:500}
-.loading,.empty-state{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text3);font-family:var(--mono);font-size:.8rem}
-.spinner{width:32px;height:32px;border:2px solid rgba(155,92,255,.15);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite;margin:0 auto 12px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.details-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,15,.85);z-index:900;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
-.details-overlay.active{display:flex}
-.details-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);max-width:800px;width:100%;max-height:90vh;overflow-y:auto;position:relative}
-.details-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:var(--radius);background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:1.1rem;cursor:pointer;z-index:2}
-.details-body{display:flex;gap:24px;padding:28px}
-.details-poster{width:170px;flex-shrink:0;border-radius:var(--radius);overflow:hidden;aspect-ratio:2/3;background:var(--bg3)}
-.details-poster img{width:100%;height:100%;object-fit:cover}
-.details-info{flex:1;min-width:0}
-.details-info h2{font-family:var(--display);font-size:1.7rem;letter-spacing:.03em;margin-bottom:10px;line-height:1.1}
-.details-meta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;font-size:.75rem;font-family:var(--mono);color:var(--text3)}
-.details-meta .source{color:var(--accent)}
-.details-overview{font-size:.88rem;color:var(--text2);line-height:1.6;margin-bottom:20px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.provider-label{margin-bottom:10px;font-size:.7rem;color:var(--text3);font-family:var(--mono)}
-.provider-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:20px}
-.provider-btn{padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);font-size:.7rem;font-family:var(--mono);cursor:pointer;text-align:center}
-.provider-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
-.provider-btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
-.details-actions{display:flex;gap:10px;flex-wrap:wrap}
-.tv-picker{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-.tv-picker label{font-size:.7rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;display:flex;flex-direction:column;gap:5px}
-.tv-picker select,.tv-picker input{min-width:90px}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:1000;flex-direction:column}
-.modal-overlay.active{display:flex}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--bg2);border-bottom:1px solid var(--border);gap:16px}
-.modal-title{font-size:.95rem;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.modal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.player-area{flex:1;min-height:0;padding:16px 20px 20px;display:flex;flex-direction:column}
-.player-frame-wrap{flex:1;position:relative;border-radius:var(--radius);overflow:hidden;background:#000;min-height:280px;border:1px solid var(--border)}
-#playerFrame{width:100%;height:100%;border:none;display:block}
-.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,15,.97);backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:150;justify-content:space-around}
-.mobile-nav button{background:none;border:none;color:var(--text3);font-size:.58rem;font-family:var(--mono);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:8px 4px;min-width:46px;min-height:48px;border-radius:var(--radius)}
-.mobile-nav button.active{color:var(--accent)}
-.mobile-nav button span{font-size:1.2rem;line-height:1}
-@supports (padding:env(safe-area-inset-top)){.topbar{padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top))}}
-@media(max-width:900px){
-.shell{grid-template-columns:1fr}.sidebar{display:none}.mobile-nav{display:flex}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-.content{padding:16px 14px 48px}.topbar{padding:0 14px;gap:12px}.topbar-breadcrumb,.topbar-user{display:none}
-.search-wrap{max-width:none}.section-title{font-size:1.5rem}
-.input-row{flex-direction:column;align-items:stretch}.input-row input,.input-row select{width:100%!important;min-height:44px}.input-row .btn{width:100%;justify-content:center;min-height:44px}
-.details-overlay{padding:12px;align-items:flex-end}.details-card{border-radius:12px 12px 0 0;max-height:92vh}
-.details-body{flex-direction:column;align-items:center;text-align:center;padding:20px 16px 28px;gap:16px}
-.details-poster{width:120px}.details-actions{flex-direction:column;width:100%}.details-actions .btn{width:100%;justify-content:center;min-height:46px}
-.details-meta{justify-content:center}.provider-grid{grid-template-columns:repeat(2,1fr)}
-.tv-picker{flex-direction:column;width:100%}.tv-picker select,.tv-picker input{width:100%;min-height:44px}
-.modal-header{padding:10px 12px;flex-wrap:wrap}.modal-title{width:100%;order:-1;font-size:.85rem}
-.modal-actions .btn{min-height:40px;padding:8px 12px;font-size:.7rem}
-.player-area{padding:8px 10px 12px}.player-frame-wrap{min-height:200px}}
-@media(max-width:600px){
-.movies-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-.api-status,.section-count{display:none}.movie-title{font-size:.75rem}.details-poster{width:100px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Dumpy Stream - Multi-API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #0a0a0f;
+      --bg2:       #12121a;
+      --bg3:       #1a1a26;
+      --bg4:       #222233;
+      --border:    rgba(255,255,255,0.06);
+      --border-hi: rgba(255,255,255,0.12);
+      --accent:    #9b5cff;
+      --accent2:   #7a3dff;
+      --accent-dim:rgba(155,92,255,0.1);
+      --success:   #00e5a0;
+      --danger:    #ff4d6d;
+      --warn:      #ffbe0b;
+      --info:      #00d4ff;
+      --text:      #e8e0f5;
+      --text2:     #8a7a9e;
+      --text3:     #4a4058;
+      --radius:    4px;
+      --mono:      'JetBrains Mono', monospace;
+      --sans:      'Outfit', sans-serif;
+      --display:   'Bebas Neue', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.1) 2px,
+        rgba(0,0,0,0.1) 4px
+      );
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.35;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(155,92,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sidebar {
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 20;
+    }
+
+    .sidebar-top {
+      padding: 28px 24px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-family: var(--display);
+      font-size: 2rem;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .sidebar-sub {
+      font-size: 0.65rem;
+      font-family: var(--mono);
+      color: var(--text3);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      padding: 20px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      font-size: 0.6rem;
+      font-family: var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 16px 12px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+      background: none;
+      font-family: var(--sans);
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(155,92,255,0.2);
+    }
+
+    .nav-item:hover:not(.active) {
+      background: var(--bg3);
+      color: var(--text);
+    }
+
+    .nav-item svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-stat {
+      font-size: 0.68rem;
+      font-family: var(--mono);
+      color: var(--text3);
+      padding: 6px 12px;
+    }
+
+    .sidebar-stat span { color: var(--accent); }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      gap: 20px;
+    }
+
+    .topbar-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      color: var(--text3);
+      flex-shrink: 0;
+    }
+
+    .topbar-breadcrumb .crumb-active { color: var(--text2); }
+    .topbar-breadcrumb .sep { color: var(--text3); }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 420px;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 14px 9px 38px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: var(--sans);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-wrap input::placeholder { color: var(--text3); }
+    .search-wrap input:focus {
+      border-color: rgba(155,92,255,0.4);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      pointer-events: none;
+      font-size: 0.85rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .topbar-user {
+      font-size: 0.72rem;
+      font-family: var(--mono);
+      color: var(--text2);
+    }
+
+    .content {
+      flex: 1;
+      padding: 28px 32px 60px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-family: var(--display);
+      font-size: 1.8rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .section-rule {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-count {
+      font-size: 0.65rem;
+      font-family: var(--mono);
+      color: var(--text3);
+      letter-spacing: 0.1em;
+    }
+
+    .api-status {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .api-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-family: var(--mono);
+      color: var(--text2);
+    }
+
+    .api-badge.online { border-color: rgba(0,229,160,0.3); color: var(--success); }
+    .api-badge.offline { border-color: rgba(255,77,109,0.3); color: var(--danger); opacity: 0.6; }
+    .api-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .quick-play {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 28px;
+    }
+
+    .quick-play h3 {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .input-row input,
+    .input-row select {
+      padding: 10px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: var(--sans);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-row input:focus,
+    .input-row select:focus {
+      border-color: rgba(155,92,255,0.4);
+    }
+
+    .input-row input::placeholder { color: var(--text3); }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .btn-primary:hover {
+      background: #b07aff;
+      box-shadow: 0 4px 20px rgba(155,92,255,0.35);
+    }
+
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--text2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+
+    .btn-load {
+      background: var(--bg3);
+      color: var(--text2);
+      border: 1px solid var(--border);
+      padding: 12px 28px;
+      font-size: 0.75rem;
+      margin: 0 auto;
+      display: inline-flex;
+      min-width: 160px;
+      justify-content: center;
+    }
+
+    .btn-load:hover {
+      border-color: rgba(155,92,255,0.3);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .btn-load:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 32px;
+    }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 18px;
+    }
+
+    .movie-card {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s;
+      border: 1px solid var(--border);
+      position: relative;
+      user-select: none;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(155,92,255,0.3);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+    }
+
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      overflow: hidden;
+      background: var(--bg3);
+    }
+
+    .movie-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .movie-card:hover .movie-poster {
+      transform: scale(1.05);
+    }
+
+    .source-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 8px;
+      background: rgba(10,10,15,0.9);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-size: 0.6rem;
+      font-family: var(--mono);
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      z-index: 5;
+    }
+
+    .source-badge.tmdb { color: var(--info); border-color: rgba(0,212,255,0.3); }
+    .source-badge.omdb { color: var(--warn); border-color: rgba(255,190,11,0.3); }
+    .source-badge.anilist { color: var(--accent); border-color: rgba(155,92,255,0.3); }
+    .source-badge.jikan { color: var(--success); border-color: rgba(0,229,160,0.3); }
+    .source-badge.kitsu { color: #ff6b9d; border-color: rgba(255,107,157,0.3); }
+
+    .resume-tag {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      z-index: 5;
+      padding: 3px 8px;
+      background: rgba(155,92,255,0.92);
+      color: #0a0a0f;
+      border-radius: 3px;
+      font-size: 0.62rem;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+
+    .remove-recent {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 6;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(10,10,15,0.9);
+      color: var(--text2);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .remove-recent:hover { color: var(--danger); border-color: var(--danger); }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,10,15,0.85) 0%, transparent 55%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .movie-card:hover .play-overlay { opacity: 1; }
+
+    .play-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--bg);
+      box-shadow: 0 6px 20px rgba(155,92,255,0.45);
+      transform: scale(0.9);
+      transition: transform 0.2s;
+    }
+
+    .movie-card:hover .play-btn { transform: scale(1); }
+
+    .movie-info {
+      padding: 10px 12px 12px;
+    }
+
+    .movie-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .movie-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      color: var(--text3);
+    }
+
+    .rating {
+      color: var(--warn);
+      font-weight: 500;
+    }
+
+    .loading {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text3);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid rgba(155,92,255,0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text3);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .details-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,15,0.85);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .details-overlay.active { display: flex; }
+
+    .details-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 800px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: scaleIn 0.22s ease;
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .details-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      z-index: 2;
+    }
+
+    .details-close:hover {
+      background: var(--bg4);
+      color: var(--text);
+    }
+
+    .details-body {
+      display: flex;
+      gap: 24px;
+      padding: 28px;
+    }
+
+    .details-poster {
+      width: 170px;
+      flex-shrink: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 2/3;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+    }
+
+    .details-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .details-info { flex: 1; min-width: 0; }
+
+    .details-info h2 {
+      font-family: var(--display);
+      font-size: 1.7rem;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      line-height: 1.1;
+    }
+
+    .details-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      color: var(--text3);
+    }
+
+    .details-meta .rating { color: var(--warn); }
+    .details-meta .source { color: var(--accent); }
+
+    .details-overview {
+      font-size: 0.88rem;
+      color: var(--text2);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .provider-label {
+      margin-bottom: 10px;
+      font-size: 0.7rem;
+      color: var(--text3);
+      font-family: var(--mono);
+    }
+
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .provider-btn {
+      padding: 10px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text2);
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .provider-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .provider-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .details-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tv-picker {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tv-picker label {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      color: var(--text3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tv-picker select,
+    .tv-picker input {
+      padding: 8px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: var(--sans);
+      min-width: 90px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.96);
+      z-index: 1000;
+      flex-direction: column;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--sans);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .player-area {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .player-frame-wrap {
+      flex: 1;
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #000;
+      min-height: 280px;
+      border: 1px solid var(--border);
+    }
+
+    #playerFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .player-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10,10,15,0.85);
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 0.72rem;
+      font-family: var(--mono);
+      color: var(--text3);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      white-space: nowrap;
+    }
+
+    .player-frame-wrap:hover .player-hint { opacity: 1; }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10,10,15,0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 150;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.4);
+    }
+
+    .mobile-nav button {
+      background: none;
+      border: none;
+      color: var(--text3);
+      font-size: 0.6rem;
+      font-family: var(--mono);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 8px 10px;
+      letter-spacing: 0.04em;
+      min-width: 56px;
+      min-height: 48px;
+      border-radius: var(--radius);
+      transition: color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .mobile-nav button:active {
+      background: var(--accent-dim);
+    }
+
+    .mobile-nav button.active { color: var(--accent); }
+    .mobile-nav button span { font-size: 1.25rem; line-height: 1; }
+
+    .btn, .nav-item, .provider-btn, .movie-card, .details-close {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .input-row input,
+    .input-row select,
+    .tv-picker select,
+    .tv-picker input,
+    .search-wrap input {
+      font-size: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-nav { display: flex; }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+      .content { padding: 16px 14px 48px; }
+      .topbar {
+        padding: 0 14px;
+        height: 52px;
+        gap: 12px;
+      }
+      .topbar-breadcrumb { display: none; }
+      .search-wrap { max-width: none; flex: 1; }
+      .topbar-user { display: none; }
+      .section-title { font-size: 1.5rem; }
+      .section-head { margin-bottom: 16px; gap: 8px; }
+      .quick-play { padding: 14px 14px; margin-bottom: 20px; }
+      .input-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .input-row input,
+      .input-row select {
+        width: 100% !important;
+        min-height: 44px;
+      }
+      .input-row .btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+      }
+      .details-overlay { padding: 12px; align-items: flex-end; }
+      .details-card {
+        max-height: 92vh;
+        border-radius: 12px 12px 0 0;
+        width: 100%;
+      }
+      .details-body {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 20px 16px 28px;
+        gap: 16px;
+      }
+      .details-poster { width: 120px; }
+      .details-info h2 { font-size: 1.4rem; }
+      .details-actions {
+        justify-content: center;
+        flex-direction: column;
+        width: 100%;
+      }
+      .details-actions .btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 46px;
+      }
+      .details-meta { justify-content: center; }
+      .provider-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .provider-btn { min-height: 44px; padding: 12px 10px; }
+      .tv-picker {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+      }
+      .tv-picker label { width: 100%; }
+      .tv-picker select,
+      .tv-picker input {
+        width: 100%;
+        min-height: 44px;
+      }
+      .modal-header {
+        padding: 10px 12px;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .modal-title { font-size: 0.85rem; width: 100%; order: -1; }
+      .modal-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+      .modal-actions .btn { min-height: 40px; padding: 8px 12px; font-size: 0.7rem; }
+      .player-area { padding: 8px 10px 12px; }
+      .player-frame-wrap { min-height: 200px; border-radius: 6px; }
+      .player-hint { font-size: 0.65rem; padding: 6px 12px; white-space: normal; text-align: center; max-width: 90%; }
+      .load-more-wrap { margin-top: 24px; }
+      .btn-load { min-height: 48px; width: 100%; max-width: 280px; }
+      .api-status { gap: 6px; margin-bottom: 14px; }
+      .api-badge { padding: 3px 8px; font-size: 0.6rem; }
+    }
+
+    @media (max-width: 600px) {
+      .movies-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 10px;
+      }
+      .movie-info { padding: 8px 8px 10px; }
+      .movie-title { font-size: 0.75rem; }
+      .movie-meta { font-size: 0.65rem; }
+      .play-btn { width: 42px; height: 42px; font-size: 1rem; }
+      .source-badge { font-size: 0.55rem; padding: 2px 6px; top: 6px; right: 6px; }
+      .api-status { display: none; }
+      .section-count { display: none; }
+      .details-poster { width: 100px; }
+      .details-overview {
+        -webkit-line-clamp: 4;
+        font-size: 0.82rem;
+      }
+      .details-close {
+        width: 36px;
+        height: 36px;
+        top: 10px;
+        right: 10px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .movies-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .mobile-nav button {
+        min-width: 44px;
+        padding: 6px 2px;
+        font-size: 0.52rem;
+      }
+      .mobile-nav button span { font-size: 1.1rem; }
+    }
+
+    @media (max-width: 900px) and (orientation: landscape) {
+      .details-overlay { align-items: center; padding: 8px; }
+      .details-card { max-height: 96vh; border-radius: var(--radius); }
+      .details-body { flex-direction: row; text-align: left; padding: 16px; }
+      .details-poster { width: 100px; flex-shrink: 0; }
+      .details-actions { flex-direction: row; }
+      .player-frame-wrap { min-height: 180px; }
+      body { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+      .mobile-nav { padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); }
+      .mobile-nav button { min-height: 40px; padding: 4px 8px; }
+    }
+
+    @supports (padding: env(safe-area-inset-top)) {
+      .topbar {
+        padding-top: env(safe-area-inset-top);
+        height: calc(56px + env(safe-area-inset-top));
+      }
+      @media (max-width: 900px) {
+        .topbar { height: calc(52px + env(safe-area-inset-top)); }
+      }
+    }
+  </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="sidebar-top"><div class="sidebar-title">Dumpy</div><div class="sidebar-sub">Multi-API Stream</div></div>
+    <div class="sidebar-top">
+      <div class="sidebar-title">Dumpy</div>
+      <div class="sidebar-sub">Multi-API Stream</div>
+    </div>
     <nav class="sidebar-nav">
       <div class="nav-label">Browse</div>
-      <button class="nav-item active" data-tab="movies"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20"/></svg>Movies</button>
-      <button class="nav-item" data-tab="tv"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>TV Shows</button>
-      <button class="nav-item" data-tab="anime"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>Anime</button>
-      <button class="nav-item" data-tab="toprated"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Top Rated</button>
-      <button class="nav-item" data-tab="upcoming"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Upcoming</button>
-      <button class="nav-item" data-tab="recent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Recent</button>
+      <button class="nav-item active" data-tab="movies">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20"/></svg>
+        Movies
+      </button>
+      <button class="nav-item" data-tab="tv">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        TV Shows
+      </button>
+      <button class="nav-item" data-tab="anime">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        Anime
+      </button>
+      <button class="nav-item" data-tab="toprated">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Top Rated
+      </button>
+      <button class="nav-item" data-tab="upcoming">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Upcoming
+      </button>
+      <button class="nav-item" data-tab="recent">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Recent
+      </button>
     </nav>
     <div class="sidebar-footer">
       <div class="sidebar-stat">APIs: <span id="apiCount">0</span> active</div>
@@ -166,13 +1170,23 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 
   <div class="main">
     <div class="topbar">
-      <div class="topbar-breadcrumb"><span>Dumpy</span><span>/</span><span class="crumb-active" id="crumb">movies</span></div>
-      <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" id="searchInput" placeholder="Search across all APIs..." autocomplete="off"></div>
-      <div class="topbar-right"><div class="status-dot"></div><div class="topbar-user">multi-api</div></div>
+      <div class="topbar-breadcrumb">
+        <span>Dumpy</span>
+        <span class="sep">/</span>
+        <span class="crumb-active" id="crumb">movies</span>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search across all APIs..." autocomplete="off">
+      </div>
+      <div class="topbar-right">
+        <div class="status-dot"></div>
+        <div class="topbar-user">multi-api</div>
+      </div>
     </div>
 
     <div class="content">
-      <div class="api-status">
+      <div class="api-status" id="apiStatus">
         <span class="api-badge" id="badge-tmdb">TMDB</span>
         <span class="api-badge" id="badge-omdb">OMDB</span>
         <span class="api-badge" id="badge-anilist">AniList</span>
@@ -184,46 +1198,98 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
         <div class="quick-play">
           <h3>Quick Play · Multi-Provider</h3>
           <div class="input-row">
-            <input type="text" id="quickId" placeholder="IMDB/TMDB/AniList ID" style="width:180px">
-            <select id="quickType" style="width:100px"><option value="movie">Movie</option><option value="tv">TV Show</option><option value="anime">Anime</option></select>
-            <input type="number" id="quickSeason" placeholder="S" value="1" style="width:60px;display:none">
-            <input type="number" id="quickEpisode" placeholder="E" value="1" style="width:60px;display:none">
-            <select id="quickProvider" style="width:130px"></select>
+            <input type="text" id="quickId" placeholder="IMDB/TMDB/AniList ID" style="width: 180px;">
+            <select id="quickType" style="width: 100px;">
+              <option value="movie">Movie</option>
+              <option value="tv">TV Show</option>
+              <option value="anime">Anime</option>
+            </select>
+            <input type="number" id="quickSeason" placeholder="S" value="1" style="width: 60px; display:none;">
+            <input type="number" id="quickEpisode" placeholder="E" value="1" style="width: 60px; display:none;">
+            <select id="quickProvider" style="width: 130px;">
+              <option value="vidnest">VidNest</option>
+              <option value="embedsu">Embed.su</option>
+              <option value="vidsrc">VidSrc</option>
+              <option value="vidsrcpro">VidSrc Pro</option>
+              <option value="2embed">2Embed</option>
+              <option value="autoembed">AutoEmbed</option>
+            </select>
             <button class="btn btn-primary" onclick="quickPlay()">Play</button>
           </div>
         </div>
-        <div class="section-head"><div class="section-title" id="moviesTitle">Popular Movies</div><div class="section-rule"></div><div class="section-count" id="moviesCount">0 items</div></div>
-        <div id="popularMovies" class="movies-grid"><div class="loading"><div class="spinner"></div>Loading...</div></div>
-        <div class="load-more-wrap"><button class="btn btn-load" id="loadMoreMovies" onclick="loadMore('movies')" style="display:none">Load More</button></div>
+        <div class="section-head">
+          <div class="section-title" id="moviesTitle">Popular Movies</div>
+          <div class="section-rule"></div>
+          <div class="section-count" id="moviesCount">0 items</div>
+        </div>
+        <div id="popularMovies" class="movies-grid">
+          <div class="loading"><div class="spinner"></div>Loading from multiple APIs...</div>
+        </div>
+        <div class="load-more-wrap">
+          <button class="btn btn-load" id="loadMoreMovies" onclick="loadMore('movies')" style="display:none;">Load More</button>
+        </div>
       </section>
 
       <section id="tv" class="section">
-        <div class="section-head"><div class="section-title">TV Shows</div><div class="section-rule"></div><div class="section-count" id="tvCount">0 items</div></div>
-        <div id="popularTV" class="movies-grid"><div class="loading"><div class="spinner"></div>Loading...</div></div>
-        <div class="load-more-wrap"><button class="btn btn-load" id="loadMoreTV" onclick="loadMore('tv')" style="display:none">Load More</button></div>
+        <div class="section-head">
+          <div class="section-title">TV Shows</div>
+          <div class="section-rule"></div>
+          <div class="section-count" id="tvCount">0 items</div>
+        </div>
+        <div id="popularTV" class="movies-grid">
+          <div class="loading"><div class="spinner"></div>Loading TV shows...</div>
+        </div>
+        <div class="load-more-wrap">
+          <button class="btn btn-load" id="loadMoreTV" onclick="loadMore('tv')" style="display:none;">Load More</button>
+        </div>
       </section>
 
       <section id="anime" class="section">
-        <div class="section-head"><div class="section-title">Anime</div><div class="section-rule"></div><div class="section-count" id="animeCount">0 items</div></div>
-        <div id="popularAnime" class="movies-grid"><div class="loading"><div class="spinner"></div>Loading from AniList, Jikan &amp; Kitsu...</div></div>
-        <div class="load-more-wrap"><button class="btn btn-load" id="loadMoreAnime" onclick="loadMore('anime')" style="display:none">Load More</button></div>
+        <div class="section-head">
+          <div class="section-title" id="animeTitle">Anime</div>
+          <div class="section-rule"></div>
+          <div class="section-count" id="animeCount">0 items</div>
+        </div>
+        <div id="popularAnime" class="movies-grid">
+          <div class="loading"><div class="spinner"></div>Loading from AniList, Jikan &amp; Kitsu...</div>
+        </div>
+        <div class="load-more-wrap">
+          <button class="btn btn-load" id="loadMoreAnime" onclick="loadMore('anime')" style="display:none;">Load More</button>
+        </div>
       </section>
 
       <section id="toprated" class="section">
-        <div class="section-head"><div class="section-title">Top Rated Movies</div><div class="section-rule"></div><div class="section-count" id="topratedCount">0 items</div></div>
-        <div id="topRatedMovies" class="movies-grid"><div class="loading"><div class="spinner"></div>Loading...</div></div>
-        <div class="load-more-wrap"><button class="btn btn-load" id="loadMoreToprated" onclick="loadMore('toprated')" style="display:none">Load More</button></div>
+        <div class="section-head">
+          <div class="section-title">Top Rated Movies</div>
+          <div class="section-rule"></div>
+          <div class="section-count" id="topratedCount">0 items</div>
+        </div>
+        <div id="topRatedMovies" class="movies-grid">
+          <div class="loading"><div class="spinner"></div>Loading...</div>
+        </div>
+        <div class="load-more-wrap">
+          <button class="btn btn-load" id="loadMoreToprated" onclick="loadMore('toprated')" style="display:none;">Load More</button>
+        </div>
       </section>
 
       <section id="upcoming" class="section">
-        <div class="section-head"><div class="section-title">Upcoming Movies</div><div class="section-rule"></div><div class="section-count" id="upcomingCount">0 items</div></div>
-        <div id="upcomingMovies" class="movies-grid"><div class="loading"><div class="spinner"></div>Loading...</div></div>
-        <div class="load-more-wrap"><button class="btn btn-load" id="loadMoreUpcoming" onclick="loadMore('upcoming')" style="display:none">Load More</button></div>
+        <div class="section-head">
+          <div class="section-title">Upcoming Movies</div>
+          <div class="section-rule"></div>
+          <div class="section-count" id="upcomingCount">0 items</div>
+        </div>
+        <div id="upcomingMovies" class="movies-grid">
+          <div class="loading"><div class="spinner"></div>Loading...</div>
+        </div>
+        <div class="load-more-wrap">
+          <button class="btn btn-load" id="loadMoreUpcoming" onclick="loadMore('upcoming')" style="display:none;">Load More</button>
+        </div>
       </section>
 
       <section id="recent" class="section">
         <div class="section-head">
-          <div class="section-title">Continue Watching</div><div class="section-rule"></div>
+          <div class="section-title">Continue Watching</div>
+          <div class="section-rule"></div>
           <div class="section-count" id="recentCount">0 items</div>
           <button class="btn btn-secondary" onclick="clearHistory()">Clear</button>
         </div>
@@ -257,510 +1323,675 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
       <button class="btn btn-primary" id="nextEpBtn" onclick="playAdjacent(1)" style="display:none">Next ▶</button>
       <button class="btn btn-secondary" onclick="openInNewTab()">Open Tab</button>
       <button class="btn btn-secondary" onclick="toggleFullscreen()">Fullscreen</button>
-      <button class="btn btn-secondary" onclick="closePlayer()">Close</button>
+      <button class="btn btn-primary" onclick="closePlayer()">Close</button>
     </div>
   </div>
   <div class="player-area">
     <div class="player-frame-wrap">
       <iframe id="playerFrame" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe>
+      <div class="player-hint">Click inside player for controls · Esc to close</div>
     </div>
   </div>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
-const TMDB_API_KEY = '7cc8fb68ac7e5daf1d655fe03a1821ba';
-const OMDB_API_KEY = 'aa8b43b5';
-const API_BASE = 'https://api.themoviedb.org/3';
-const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
-const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="100%" height="100%" fill="#1a1a26"/><text x="50%" y="50%" fill="#4a4058" font-family="monospace" font-size="28" text-anchor="middle">No Poster</text></svg>');
-const ANILIST_URL = 'https://graphql.anilist.co';
-const JIKAN_URL = 'https://api.jikan.moe/v4';
-const KITSU_URL = 'https://kitsu.io/api/edge';
+  const $ = id => document.getElementById(id);
 
-const PROVIDERS = {
-  vidnest:   (t, id, s, e) => `https://vidnest.fun/${t}/${id}${s ? '/' + s + '/' + e : ''}`,
-  embedsu:   (t, id, s, e) => `https://embed.su/embed/${t}/${id}${s ? '/' + s + '/' + e : ''}`,
-  vidsrc:    (t, id, s, e) => `https://vidsrc.to/embed/${t}/${id}${s ? '/' + s + '/' + e : ''}`,
-  vidsrcpro: (t, id, s, e) => `https://vidsrc.pro/embed/${t}/${id}${s ? '/' + s + '-' + e : ''}`,
-  '2embed':  (t, id, s, e) => `https://2embed.org/embed/${t}/${id}${s ? '/' + s + '/' + e : ''}`,
-  autoembed: (t, id, s, e) => `https://autoembed.co/${t === 'movie' ? 'movie' : 'tv'}/${id}${s ? '/' + s + '/' + e : ''}`
-};
-const PROVIDER_LABELS = { vidnest:'VidNest', embedsu:'Embed.su', vidsrc:'VidSrc', vidsrcpro:'VidSrc Pro', '2embed':'2Embed', autoembed:'AutoEmbed' };
+  // ===== API Configuration =====
+  const TMDB_API_KEY = '7cc8fb68ac7e5daf1d655fe03a1821ba';
+  const OMDB_API_KEY = 'aa8b43b5'; // Demo key - replace with your own
+  const API_BASE = 'https://api.themoviedb.org/3';
+  const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+  const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="100%" height="100%" fill="#1a1a26"/><text x="50%" y="50%" fill="#4a4058" font-family="monospace" font-size="28" text-anchor="middle">No Poster</text></svg>');
+  const ANILIST_URL = 'https://graphql.anilist.co';
+  const JIKAN_URL = 'https://api.jikan.moe/v4';
+  const KITSU_URL = 'https://kitsu.io/api/edge';
 
-const store = { movie: {}, tv: {}, anime: {} };
-const SECTIONS = {
-  movies:   { grid: 'popularMovies',  count: 'moviesCount',   btn: 'loadMoreMovies' },
-  tv:       { grid: 'popularTV',      count: 'tvCount',       btn: 'loadMoreTV' },
-  anime:    { grid: 'popularAnime',   count: 'animeCount',    btn: 'loadMoreAnime' },
-  toprated: { grid: 'topRatedMovies', count: 'topratedCount', btn: 'loadMoreToprated' },
-  upcoming: { grid: 'upcomingMovies', count: 'upcomingCount', btn: 'loadMoreUpcoming' }
-};
-const pages = {}, hasMore = {}, busy = {}, counts = {};
-Object.keys(SECTIONS).forEach(k => { pages[k] = 0; hasMore[k] = true; busy[k] = false; counts[k] = 0; });
-const apiStatus = { tmdb: false, omdb: false, anilist: false, jikan: false, kitsu: false };
-let searchQuery = '', searchPage = 0;
-let currentUrl = '', currentDetails = null, activeProvider = 'vidnest', nowPlaying = null;
+  const ANI_FIELDS = `id idMal title { romaji english native } coverImage { large medium } averageScore episodes status seasonYear description(asHtml: false) format duration`;
 
-document.addEventListener('DOMContentLoaded', () => {
-  const qp = $('quickProvider');
-  qp.innerHTML = Object.keys(PROVIDERS).map(p => `<option value="${p}">${PROVIDER_LABELS[p]}</option>`).join('');
-  document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach(el =>
-    el.addEventListener('click', () => switchTab(el.dataset.tab)));
-  $('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchContent(); });
-  $('detailsOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeDetails(); });
-  $('quickType').addEventListener('change', e => {
-    const show = e.target.value !== 'movie';
-    $('quickSeason').style.display = e.target.value === 'tv' ? 'block' : 'none';
-    $('quickEpisode').style.display = show ? 'block' : 'none';
+  // ===== Providers =====
+  const PROVIDERS = {
+    vidnest:   (type, id, s, e) => `https://vidnest.fun/${type}/${id}${s ? '/' + s : ''}${e ? '/' + e : ''}`,
+    embedsu:   (type, id, s, e) => `https://embed.su/embed/${type}/${id}${s ? '/' + s + '/' + e : ''}`,
+    vidsrc:    (type, id, s, e) => `https://vidsrc.to/embed/${type}/${id}${s ? '/' + s + '/' + e : ''}`,
+    vidsrcpro: (type, id, s, e) => `https://vidsrc.pro/embed/${type}/${id}${s ? '/' + s + '-' + e : ''}`,
+    '2embed':  (type, id, s, e) => `https://2embed.org/embed/${type}/${id}${s ? '/' + s + '/' + e : ''}`,
+    autoembed: (type, id, s, e) => `https://autoembed.co/${type === 'movie' ? 'movie' : 'tv'}/${id}${s ? '/' + s + '/' + e : ''}`
+  };
+
+  // ===== State =====
+  const store = {};   // key: `${type}:${source}:${id}` -> normalized item
+  const SECTIONS = {
+    movies:   { grid: 'popularMovies',  count: 'moviesCount',   btn: 'loadMoreMovies' },
+    tv:       { grid: 'popularTV',      count: 'tvCount',       btn: 'loadMoreTV' },
+    anime:    { grid: 'popularAnime',   count: 'animeCount',    btn: 'loadMoreAnime' },
+    toprated: { grid: 'topRatedMovies', count: 'topratedCount', btn: 'loadMoreToprated' },
+    upcoming: { grid: 'upcomingMovies', count: 'upcomingCount', btn: 'loadMoreUpcoming' }
+  };
+  const pages = {}, hasMore = {}, busy = {}, counts = {};
+  Object.keys(SECTIONS).forEach(k => { pages[k] = 0; hasMore[k] = true; busy[k] = false; counts[k] = 0; });
+  const apiStatus = { tmdb: false, omdb: false, anilist: false, jikan: false, kitsu: false };
+  let searchQuery = '', searchPage = 0;
+  let currentUrl = '', currentDetails = null, activeProvider = 'vidnest', nowPlaying = null;
+
+  const itemKey = i => `${i._type}:${i._source}:${i.id}`;
+
+  // ===== Init =====
+  document.addEventListener('DOMContentLoaded', () => {
+    setupNavigation();
+    setupSearch();
+    checkApiStatus();
+    loadAllContent();
+    renderRecent();
+
+    $('quickType').addEventListener('change', (e) => {
+      $('quickSeason').style.display = e.target.value === 'tv' ? 'block' : 'none';
+      $('quickEpisode').style.display = e.target.value !== 'movie' ? 'block' : 'none';
+    });
   });
-  checkApiStatus();
-  Object.keys(SECTIONS).forEach(s => loadSection(s, false));
-  renderRecent();
-});
 
-/* ===== API status ===== */
-async function checkApiStatus() {
-  const ping = async (name, fn) => { try { apiStatus[name] = (await fn()).ok; } catch { apiStatus[name] = false; } };
-  await Promise.all([
-    ping('tmdb', () => fetch(`${API_BASE}/movie/popular?api_key=${TMDB_API_KEY}&page=1`)),
-    ping('omdb', () => fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=tt0111161`)),
-    ping('anilist', () => fetch(ANILIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{ Page { media(type: ANIME) { id } } }' }) })),
-    ping('jikan', () => fetch(`${JIKAN_URL}/anime/1`)),
-    ping('kitsu', () => fetch(`${KITSU_URL}/anime/1`))
-  ]);
-  $('apiCount').textContent = Object.values(apiStatus).filter(Boolean).length;
-  Object.entries(apiStatus).forEach(([n, on]) => {
-    const b = $('badge-' + n);
-    if (b) { b.classList.toggle('online', on); b.classList.toggle('offline', !on); }
-  });
-}
-
-/* ===== Fetch helpers ===== */
-async function getJson(url, opts) {
-  try { const r = await fetch(url, opts); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
-  catch (e) { console.error(e); return null; }
-}
-const fetchTMDB = (ep, p = {}) => getJson(`${API_BASE}${ep}?${new URLSearchParams({ api_key: TMDB_API_KEY, ...p })}`);
-const fetchOMDB = (p = {}) => getJson(`https://www.omdbapi.com/?${new URLSearchParams({ apikey: OMDB_API_KEY, ...p })}`);
-const fetchJikan = ep => getJson(JIKAN_URL + ep);
-const fetchKitsu = ep => getJson(KITSU_URL + ep);
-async function fetchAniList(query, variables = {}) {
-  const j = await getJson(ANILIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ query, variables }) });
-  return j && !j.errors ? j.data : null;
-}
-const ANI_FIELDS = 'id title{romaji english native} coverImage{large medium} averageScore episodes status seasonYear description(asHtml:false) format duration';
-
-/* ===== Normalizers ===== */
-const normMovie = (m, src = 'tmdb') => ({ id: m.id, title: m.title || m.name || 'Untitled', poster_path: m.poster_path, vote_average: m.vote_average, release_date: m.release_date, overview: m.overview, _type: 'movie', _source: src });
-const normTV = (s, src = 'tmdb') => ({ id: s.id, title: s.name || s.title || 'Untitled', poster_path: s.poster_path, vote_average: s.vote_average, release_date: s.first_air_date, overview: s.overview, number_of_seasons: s.number_of_seasons, seasons: s.seasons, _type: 'tv', _source: src });
-function normAnime(a, src) {
-  if (src === 'anilist') return { id: a.id, title: a.title.english || a.title.romaji || a.title.native, poster_path: a.coverImage?.large || a.coverImage?.medium, vote_average: a.averageScore ? a.averageScore / 10 : null, release_date: a.seasonYear ? `${a.seasonYear}-01-01` : null, overview: (a.description || '').replace(/<[^>]*>/g, ''), episodes: a.episodes, duration: a.duration, _type: 'anime', _source: 'anilist' };
-  return { id: a.mal_id, title: a.title_english || a.title, poster_path: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url, vote_average: a.score, release_date: a.aired?.from, overview: a.synopsis, episodes: a.episodes, _type: 'anime', _source: 'jikan' };
-}
-function normKitsu(a) {
-  const t = a.attributes;
-  return { id: parseInt(a.id), title: t.titles.en || t.titles.en_jp || t.canonicalTitle, poster_path: t.posterImage?.large || t.posterImage?.medium, vote_average: t.averageRating ? t.averageRating / 10 : null, release_date: t.startDate, overview: t.synopsis, episodes: t.episodeCount, _type: 'anime', _source: 'kitsu' };
-}
-function dedupeById(items) {
-  const seen = new Set();
-  return items.filter(i => { const k = i._type + '-' + i.id; if (seen.has(k)) return false; seen.add(k); return true; });
-}
-function dedupeAnime(items) {
-  const kept = [];
-  for (const it of items) {
-    const t = (it.title || '').toLowerCase().trim();
-    if (!t) continue;
-    const dup = kept.find(k => { const kt = k.title.toLowerCase().trim(); return kt === t || kt.includes(t) || t.includes(kt); });
-    if (dup) { if (!dup.vote_average && it.vote_average) dup.vote_average = it.vote_average; continue; }
-    kept.push(it);
+  function setupNavigation() {
+    document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach(item => {
+      item.addEventListener('click', () => switchTab(item.dataset.tab));
+    });
   }
-  return kept;
-}
 
-/* ===== Section loaders ===== */
-const loaders = {
-  movies: async p => { const d = await fetchTMDB('/movie/popular', { page: p }); return { ok: !!d, items: (d?.results || []).map(m => normMovie(m)), more: !!d && p < Math.min(d.total_pages || 1, 500) }; },
-  tv: async p => { const d = await fetchTMDB('/tv/popular', { page: p }); return { ok: !!d, items: (d?.results || []).map(s => normTV(s)), more: !!d && p < Math.min(d.total_pages || 1, 500) }; },
-  toprated: async p => { const d = await fetchTMDB('/movie/top_rated', { page: p }); return { ok: !!d, items: (d?.results || []).map(m => normMovie(m)), more: !!d && p < Math.min(d.total_pages || 1, 500) }; },
-  upcoming: async p => { const d = await fetchTMDB('/movie/upcoming', { page: p }); return { ok: !!d, items: (d?.results || []).map(m => normMovie(m)), more: !!d && p < Math.min(d.total_pages || 1, 500) }; },
-  anime: async p => {
-    const [ani, jik, kit] = await Promise.all([
-      fetchAniList(`query($page:Int){Page(page:$page,perPage:20){pageInfo{hasNextPage} media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){${ANI_FIELDS}}}}`, { page: p }),
-      fetchJikan(`/top/anime?page=${p}`),
-      fetchKitsu(`/anime?page[limit]=20&page[offset]=${(p - 1) * 20}&sort=-user_count`)
+  function setupSearch() {
+    $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchContent(); });
+    $('detailsOverlay').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeDetails(); });
+  }
+
+  // ===== API status =====
+  async function checkApiStatus() {
+    const ping = async (name, fn) => { try { apiStatus[name] = (await fn()).ok; } catch { apiStatus[name] = false; } };
+    await Promise.all([
+      ping('tmdb', () => fetch(`${API_BASE}/movie/popular?api_key=${TMDB_API_KEY}&page=1`)),
+      ping('omdb', () => fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=tt0111161`)),
+      ping('anilist', () => fetch(ANILIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{ Page { media(type: ANIME) { id } } }' }) })),
+      ping('jikan', () => fetch(`${JIKAN_URL}/anime/1`)),
+      ping('kitsu', () => fetch(`${KITSU_URL}/anime/1`))
     ]);
-    const all = [
-      ...(ani?.Page?.media || []).map(a => normAnime(a, 'anilist')),
-      ...(jik?.data || []).map(a => normAnime(a, 'jikan')),
-      ...(kit?.data || []).map(normKitsu)
-    ];
-    return { ok: !!(ani || jik || kit), items: dedupeAnime(all), more: ani?.Page?.pageInfo?.hasNextPage === true };
+    $('apiCount').textContent = Object.values(apiStatus).filter(v => v).length;
+    Object.entries(apiStatus).forEach(([name, online]) => {
+      const badge = $('badge-' + name);
+      if (badge) { badge.classList.toggle('online', online); badge.classList.toggle('offline', !online); }
+    });
   }
-};
 
-async function loadSection(section, append) {
-  if (busy[section]) return;
-  busy[section] = true;
-  const cfg = SECTIONS[section];
-  if (append) setLoadMoreLoading(section, true);
-  const page = append ? pages[section] + 1 : 1;
-  const res = await loaders[section](page);
-  if (res.ok) {
-    pages[section] = page;
-    hasMore[section] = res.more;
-    counts[section] = append ? counts[section] + res.items.length : res.items.length;
-    renderGrid(res.items, cfg.grid, append);
-    updateCount(cfg.count, counts[section]);
-  } else if (!append) {
-    $(cfg.grid).innerHTML = '<div class="empty-state">Could not load. Check your connection.</div>';
+  function loadAllContent() {
+    Object.keys(SECTIONS).forEach(s => loadSection(s, false));
   }
-  showLoadMore(section, res.ok && hasMore[section]);
-  busy[section] = false;
-  setLoadMoreLoading(section, false);
-}
 
-async function loadMore(section) {
-  if (busy[section] || !hasMore[section]) return;
-  if (section === 'movies' && searchQuery) return doSearch(searchQuery, searchPage + 1, true);
-  loadSection(section, true);
-}
+  // ===== Fetch functions =====
+  async function getJson(url, opts) {
+    try {
+      const res = await fetch(url, opts);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) { console.error('Fetch error:', url, err); return null; }
+  }
+  const fetchTMDB  = (endpoint, params = {}) => getJson(`${API_BASE}${endpoint}?${new URLSearchParams({ api_key: TMDB_API_KEY, ...params })}`);
+  const fetchOMDB  = (params = {}) => getJson(`https://www.omdbapi.com/?${new URLSearchParams({ apikey: OMDB_API_KEY, ...params })}`);
+  const fetchJikan = endpoint => getJson(`${JIKAN_URL}${endpoint}`);
+  const fetchKitsu = endpoint => getJson(`${KITSU_URL}${endpoint}`);
+  async function fetchAniList(query, variables = {}) {
+    const json = await getJson(ANILIST_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ query, variables })
+    });
+    return json && !json.errors ? json.data : null;
+  }
 
-/* ===== Rendering ===== */
-function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
-const getPosterUrl = i => i._type === 'anime' ? (i.poster_path || PLACEHOLDER) : (i.poster_path ? (/^https?:/.test(i.poster_path) ? i.poster_path : IMG_BASE + i.poster_path) : PLACEHOLDER);
-const updateCount = (id, n) => { const e = $(id); if (e) e.textContent = n + ' items'; };
+  // ===== Normalization =====
+  function normalizeMovie(m, source = 'tmdb') {
+    return { id: m.id, title: m.title || m.name || 'Untitled', poster_path: m.poster_path, vote_average: m.vote_average, release_date: m.release_date, overview: m.overview, popularity: m.popularity, _type: 'movie', _source: source, imdb_id: m.imdb_id };
+  }
+  function normalizeTV(s, source = 'tmdb') {
+    return { id: s.id, title: s.name || s.title || 'Untitled', poster_path: s.poster_path, vote_average: s.vote_average, release_date: s.first_air_date, overview: s.overview, popularity: s.popularity, _type: 'tv', _source: source, number_of_seasons: s.number_of_seasons, seasons: s.seasons };
+  }
+  function normalizeOMDB(m) {
+    return { id: m.imdbID, title: m.Title, poster_path: m.Poster && m.Poster !== 'N/A' ? m.Poster : null, release_date: (m.Year || '').slice(0, 4) + '-01-01', _type: m.Type === 'series' ? 'tv' : 'movie', _source: 'omdb' };
+  }
+  function normalizeAnime(a, source) {
+    if (source === 'anilist') {
+      return { id: a.id, idMal: a.idMal, title: a.title.english || a.title.romaji || a.title.native, poster_path: a.coverImage?.large || a.coverImage?.medium, vote_average: a.averageScore ? a.averageScore / 10 : null, release_date: a.seasonYear ? `${a.seasonYear}-01-01` : null, overview: a.description ? a.description.replace(/<[^>]*>/g, '') : '', episodes: a.episodes, duration: a.duration, status: a.status, format: a.format, _type: 'anime', _source: 'anilist' };
+    }
+    return { id: a.mal_id, idMal: a.mal_id, title: a.title_english || a.title, poster_path: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url, vote_average: a.score, release_date: a.aired?.from, overview: a.synopsis, episodes: a.episodes, duration: parseInt(a.duration) || null, _type: 'anime', _source: 'jikan' };
+  }
+  function normalizeKitsuAnime(a) {
+    const t = a.attributes;
+    return { id: parseInt(a.id), title: t.titles.en || t.titles.en_jp || t.canonicalTitle, poster_path: t.posterImage?.large || t.posterImage?.medium, vote_average: t.averageRating ? t.averageRating / 10 : null, release_date: t.startDate, overview: t.synopsis, episodes: t.episodeCount, duration: t.episodeLength, _type: 'anime', _source: 'kitsu' };
+  }
 
-function renderGrid(items, containerId, append = false) {
-  const c = $(containerId);
-  if (!items || !items.length) { if (!append) c.innerHTML = '<div class="empty-state">No results found</div>'; return; }
-  items.forEach(i => { store[i._type][i.id] = i; });
-  const html = items.map(i => {
-    const title = i.title || 'Untitled';
-    const year = (i.release_date || '').slice(0, 4) || 'N/A';
-    const rating = i.vote_average ? Number(i.vote_average).toFixed(1) : 'N/A';
-    return `<article class="movie-card" data-id="${escapeHtml(String(i.id))}" data-type="${i._type}" role="button" tabindex="0">
-      <div class="poster-wrap">
-        <span class="source-badge ${i._source}">${i._source}</span>
-        <img class="movie-poster" src="${getPosterUrl(i)}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.onerror=null;this.src=PLACEHOLDER">
-        <div class="play-overlay"><div class="play-btn">▶</div></div>
-      </div>
-      <div class="movie-info"><div class="movie-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
-      <div class="movie-meta"><span>${year}</span><span class="rating">★ ${rating}</span></div></div>
-    </article>`;
-  }).join('');
-  if (!append) c.innerHTML = '';
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  Array.from(tmp.children).forEach(card => {
-    c.appendChild(card);
-    card.addEventListener('click', () => openDetails(card.dataset.type, card.dataset.id));
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
-  });
-}
+  // ===== Dedupe =====
+  function dedupeByTitle(items) {
+    const kept = [];
+    for (const it of items) {
+      const t = (it.title || '').toLowerCase().trim();
+      if (!t) continue;
+      const dup = kept.find(k => {
+        if (k._type !== it._type) return false;
+        const kt = (k.title || '').toLowerCase().trim();
+        if (it._type === 'anime') return kt === t || kt.includes(t) || t.includes(kt);
+        return kt === t && (k.release_date || '').slice(0, 4) === (it.release_date || '').slice(0, 4);
+      });
+      if (dup) { if (!dup.vote_average && it.vote_average) dup.vote_average = it.vote_average; continue; }
+      kept.push(it);
+    }
+    return kept;
+  }
 
-function showLoadMore(section, show) { const b = $(SECTIONS[section].btn); if (b) b.style.display = show ? 'inline-flex' : 'none'; }
-function setLoadMoreLoading(section, on) { const b = $(SECTIONS[section].btn); if (b) { b.disabled = on; b.textContent = on ? 'Loading...' : 'Load More'; } }
-
-/* ===== Search ===== */
-async function searchContent() {
-  const q = $('searchInput').value.trim();
-  if (!q) return;
-  searchQuery = q; searchPage = 0;
-  switchTab('movies', true);
-  $('popularMovies').innerHTML = '<div class="loading"><div class="spinner"></div>Searching across all APIs...</div>';
-  $('moviesTitle').textContent = 'Results · ' + q;
-  showLoadMore('movies', false);
-  await doSearch(q, 1, false);
-}
-
-async function doSearch(q, page, append) {
-  if (busy.movies) return;
-  busy.movies = true;
-  if (append) setLoadMoreLoading('movies', true);
-  const [mv, tv, ani, omdb] = await Promise.all([
-    fetchTMDB('/search/movie', { query: q, page }),
-    fetchTMDB('/search/tv', { query: q, page }),
-    fetchAniList(`query($search:String,$page:Int){Page(page:$page,perPage:20){pageInfo{hasNextPage} media(search:$search,type:ANIME,isAdult:false){${ANI_FIELDS}}}}`, { search: q, page }),
-    fetchOMDB({ s: q, page: String(page) })
-  ]);
-  const results = [
-    ...(mv?.results || []).map(m => normMovie(m)),
-    ...(tv?.results || []).map(s => normTV(s)),
-    ...(ani?.Page?.media || []).map(a => normAnime(a, 'anilist'))
-  ];
-  const have = new Set(results.map(r => (r.title || '').toLowerCase()));
-  (omdb?.Search || []).forEach(m => {
-    if (have.has((m.Title || '').toLowerCase())) return;
-    results.push({ id: m.imdbID, title: m.Title, poster_path: m.Poster !== 'N/A' ? m.Poster : null, release_date: m.Year + '-01-01', _type: m.Type === 'series' ? 'tv' : 'movie', _source: 'omdb' });
-  });
-  results.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
-  const unique = dedupeById(results);
-  renderGrid(unique, 'popularMovies', append);
-  searchPage = page;
-  hasMore.movies = !!((mv && page < mv.total_pages) || (tv && page < tv.total_pages) || ani?.Page?.pageInfo?.hasNextPage);
-  showLoadMore('movies', hasMore.movies);
-  busy.movies = false;
-  setLoadMoreLoading('movies', false);
-}
-
-/* ===== Details ===== */
-async function openDetails(type, id) {
-  let data = store[type]?.[id];
-  if (!data) {
-    if (type === 'anime') {
-      const [ani, jik] = await Promise.all([
-        fetchAniList(`query($id:Int){Media(id:$id){${ANI_FIELDS}}}`, { id: Number(id) }),
-        fetchJikan(`/anime/${id}`)
+  // ===== Section loaders (TMDB + OMDB for movies, AniList + Jikan + Kitsu for anime) =====
+  const loaders = {
+    movies: async p => {
+      const [tmdb, omdb] = await Promise.all([
+        fetchTMDB('/movie/popular', { page: p }),
+        fetchOMDB({ s: 'movie', y: String(new Date().getFullYear()), type: 'movie', page: String(p) })
       ]);
-      data = ani?.Media ? normAnime(ani.Media, 'anilist') : jik?.data ? normAnime(jik.data, 'jikan') : null;
-    } else {
-      const d = await fetchTMDB(type === 'movie' ? `/movie/${id}` : `/tv/${id}`);
-      if (d) data = type === 'movie' ? normMovie(d) : normTV(d);
+      const items = [
+        ...(tmdb?.results || []).map(m => normalizeMovie(m)),
+        ...(omdb?.Search || []).map(normalizeOMDB)
+      ];
+      return { ok: !!(tmdb || omdb), items: dedupeByTitle(items), more: !!tmdb && p < Math.min(tmdb.total_pages || 1, 500) };
+    },
+    tv: async p => {
+      const [tmdb, omdb] = await Promise.all([
+        fetchTMDB('/tv/popular', { page: p }),
+        fetchOMDB({ s: 'series', type: 'series', page: String(p) })
+      ]);
+      const items = [
+        ...(tmdb?.results || []).map(s => normalizeTV(s)),
+        ...(omdb?.Search || []).map(normalizeOMDB)
+      ];
+      return { ok: !!(tmdb || omdb), items: dedupeByTitle(items), more: !!tmdb && p < Math.min(tmdb.total_pages || 1, 500) };
+    },
+    toprated: async p => {
+      const d = await fetchTMDB('/movie/top_rated', { page: p });
+      return { ok: !!d, items: (d?.results || []).map(m => normalizeMovie(m)), more: !!d && p < Math.min(d.total_pages || 1, 500) };
+    },
+    upcoming: async p => {
+      const d = await fetchTMDB('/movie/upcoming', { page: p });
+      return { ok: !!d, items: (d?.results || []).map(m => normalizeMovie(m)), more: !!d && p < Math.min(d.total_pages || 1, 500) };
+    },
+    anime: async p => {
+      const [ani, jik, kit] = await Promise.all([
+        fetchAniList(`query ($page: Int) { Page(page: $page, perPage: 20) { pageInfo { hasNextPage } media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) { ${ANI_FIELDS} } } }`, { page: p }),
+        fetchJikan(`/top/anime?page=${p}`),
+        fetchKitsu(`/anime?page[limit]=20&page[offset]=${(p - 1) * 20}&sort=-user_count`)
+      ]);
+      const all = [
+        ...(ani?.Page?.media || []).map(a => normalizeAnime(a, 'anilist')),
+        ...(jik?.data || []).map(a => normalizeAnime(a, 'jikan')),
+        ...(kit?.data || []).map(normalizeKitsuAnime)
+      ];
+      return { ok: !!(ani || jik || kit), items: dedupeByTitle(all), more: ani?.Page?.pageInfo?.hasNextPage === true || !!jik?.pagination?.has_next_page };
+    }
+  };
+
+  async function loadSection(section, append) {
+    if (busy[section]) return;
+    busy[section] = true;
+    const cfg = SECTIONS[section];
+    if (append) setLoadMoreLoading(section, true);
+    const page = append ? pages[section] + 1 : 1;
+    const res = await loaders[section](page);
+    if (res.ok) {
+      pages[section] = page;
+      hasMore[section] = res.more;
+      counts[section] = append ? counts[section] + res.items.length : res.items.length;
+      renderGrid(res.items, cfg.grid, append);
+      updateCount(cfg.count, counts[section]);
+    } else if (!append) {
+      $(cfg.grid).innerHTML = '<div class="empty-state">Could not load. Check your connection.</div>';
+    }
+    showLoadMore(section, res.ok && hasMore[section]);
+    busy[section] = false;
+    setLoadMoreLoading(section, false);
+  }
+
+  async function loadMore(section) {
+    if (busy[section] || !hasMore[section]) return;
+    if (section === 'movies' && searchQuery) { await doSearch(searchQuery, searchPage + 1, true); return; }
+    await loadSection(section, true);
+  }
+
+  // ===== Rendering =====
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML.replace(/"/g, '&quot;');
+  }
+  function getPosterUrl(item) {
+    if (!item.poster_path) return PLACEHOLDER;
+    return /^https?:/.test(item.poster_path) ? item.poster_path : IMG_BASE + item.poster_path;
+  }
+  function updateCount(id, count) { const el = $(id); if (el) el.textContent = `${count} items`; }
+
+  function renderGrid(items, containerId, append = false) {
+    const container = $(containerId);
+    if (!items || items.length === 0) {
+      if (!append) container.innerHTML = '<div class="empty-state">No results found</div>';
+      return;
+    }
+    items.forEach(i => { store[itemKey(i)] = i; });
+    const html = items.map(item => {
+      const title = item.title || 'Untitled';
+      const year = (item.release_date || '').slice(0, 4) || 'N/A';
+      const rating = item.vote_average ? Number(item.vote_average).toFixed(1) : 'N/A';
+      return `<article class="movie-card" data-key="${escapeHtml(itemKey(item))}" role="button" tabindex="0">
+        <div class="poster-wrap">
+          <span class="source-badge ${item._source}">${item._source}</span>
+          <img class="movie-poster" src="${getPosterUrl(item)}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.onerror=null;this.src=PLACEHOLDER">
+          <div class="play-overlay"><div class="play-btn">▶</div></div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
+          <div class="movie-meta"><span>${year}</span><span class="rating">★ ${rating}</span></div>
+        </div>
+      </article>`;
+    }).join('');
+
+    if (!append) container.innerHTML = '';
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
+    Array.from(temp.children).forEach(card => {
+      container.appendChild(card);
+      card.addEventListener('click', () => openDetails(card.dataset.key));
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
+    });
+  }
+
+  function showLoadMore(section, show) { const b = $(SECTIONS[section].btn); if (b) b.style.display = show ? 'inline-flex' : 'none'; }
+  function setLoadMoreLoading(section, loading) {
+    const b = $(SECTIONS[section].btn);
+    if (b) { b.disabled = loading; b.textContent = loading ? 'Loading...' : 'Load More'; }
+  }
+
+  // ===== Search (TMDB movie + tv, OMDB, AniList, Jikan, Kitsu) =====
+  async function searchContent() {
+    const q = $('searchInput').value.trim();
+    if (!q) return;
+    searchQuery = q; searchPage = 0;
+    switchTab('movies', true);
+    $('popularMovies').innerHTML = '<div class="loading"><div class="spinner"></div>Searching across all APIs...</div>';
+    $('moviesTitle').textContent = 'Results · ' + q;
+    showLoadMore('movies', false);
+    await doSearch(q, 1, false);
+  }
+
+  async function doSearch(q, page, append) {
+    if (busy.movies) return;
+    busy.movies = true;
+    if (append) setLoadMoreLoading('movies', true);
+
+    const [movies, shows, ani, jik, kit, omdb] = await Promise.all([
+      fetchTMDB('/search/movie', { query: q, page }),
+      fetchTMDB('/search/tv', { query: q, page }),
+      fetchAniList(`query ($search: String, $page: Int) { Page(page: $page, perPage: 20) { pageInfo { hasNextPage } media(search: $search, type: ANIME, isAdult: false) { ${ANI_FIELDS} } } }`, { search: q, page }),
+      fetchJikan(`/anime?q=${encodeURIComponent(q)}&page=${page}&limit=20&sfw=true`),
+      fetchKitsu(`/anime?filter[text]=${encodeURIComponent(q)}&page[limit]=20&page[offset]=${(page - 1) * 20}`),
+      fetchOMDB({ s: q, page: String(page) })
+    ]);
+
+    const results = [
+      ...(movies?.results || []).map(m => normalizeMovie(m)),
+      ...(shows?.results || []).map(s => normalizeTV(s)),
+      ...(ani?.Page?.media || []).map(a => normalizeAnime(a, 'anilist')),
+      ...(jik?.data || []).map(a => normalizeAnime(a, 'jikan')),
+      ...(kit?.data || []).map(normalizeKitsuAnime),
+      ...(omdb?.Search || []).map(normalizeOMDB)
+    ];
+
+    const unique = dedupeByTitle(results);
+    unique.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+    renderGrid(unique, 'popularMovies', append);
+    updateCount('moviesCount', append ? counts.movies + unique.length : unique.length);
+    counts.movies = append ? counts.movies + unique.length : unique.length;
+
+    searchPage = page;
+    hasMore.movies = !!((movies && page < movies.total_pages) || (shows && page < shows.total_pages) ||
+      ani?.Page?.pageInfo?.hasNextPage || jik?.pagination?.has_next_page || (kit?.links && kit.links.next));
+    showLoadMore('movies', hasMore.movies);
+    busy.movies = false;
+    setLoadMoreLoading('movies', false);
+  }
+
+  // ===== Details =====
+  async function openDetails(key) {
+    let data = store[key];
+    if (!data) { alert('Could not load details. Try again.'); return; }
+    const type = data._type;
+
+    // Fill in missing info per source
+    if (data._source === 'omdb' && !data._full) {
+      const full = await fetchOMDB({ i: data.id, plot: 'short' });
+      if (full && full.Response !== 'False') {
+        data.overview = full.Plot !== 'N/A' ? full.Plot : data.overview;
+        data.vote_average = full.imdbRating && full.imdbRating !== 'N/A' ? parseFloat(full.imdbRating) : data.vote_average;
+        if (full.totalSeasons && full.totalSeasons !== 'N/A') data.number_of_seasons = parseInt(full.totalSeasons);
+      }
+      if (type === 'tv') {
+        const found = await fetchTMDB(`/find/${data.id}`, { external_source: 'imdb_id' });
+        const tv = found?.tv_results?.[0];
+        if (tv) { const full2 = await fetchTMDB(`/tv/${tv.id}`); if (full2) { data.seasons = full2.seasons; data.number_of_seasons = full2.number_of_seasons; } }
+      }
+      data._full = true;
+    } else if (type === 'tv' && !data.seasons) {
+      const full = await fetchTMDB(`/tv/${data.id}`);
+      if (full) { data.seasons = full.seasons; data.number_of_seasons = full.number_of_seasons; }
+    } else if (type === 'anime' && (!data.episodes || !data.overview) && !data._full) {
+      if (data._source === 'jikan' || data._source === 'anilist') {
+        const [ani, jik] = await Promise.all([
+          data._source === 'anilist' ? fetchAniList(`query ($id: Int) { Media(id: $id) { ${ANI_FIELDS} } }`, { id: data.id }) : null,
+          data._source === 'jikan' ? fetchJikan(`/anime/${data.id}`) : null
+        ]);
+        if (ani?.Media) Object.assign(data, normalizeAnime(ani.Media, 'anilist'));
+        else if (jik?.data) Object.assign(data, normalizeAnime(jik.data, 'jikan'));
+      } else if (data._source === 'kitsu') {
+        const k = await fetchKitsu(`/anime/${data.id}`);
+        if (k?.data) Object.assign(data, normalizeKitsuAnime(k.data));
+      }
+      data._full = true;
+    }
+
+    currentDetails = { type, id: data.id, data };
+    activeProvider = 'vidnest';
+
+    const title = data.title || 'Untitled';
+    const year = (data.release_date || '').slice(0, 4) || 'N/A';
+    const rating = data.vote_average ? Number(data.vote_average).toFixed(1) : 'N/A';
+    const overview = data.overview || 'No overview available.';
+    const runtime = data.episodes ? `${data.episodes} eps` : data.duration ? `${data.duration} min` : data.number_of_seasons ? `${data.number_of_seasons} seasons` : '';
+
+    const providers = Object.keys(PROVIDERS).map(p =>
+      `<button class="provider-btn ${p === activeProvider ? 'active' : ''}" onclick="selectProvider('${p}')" data-provider="${p}">${p}</button>`
+    ).join('');
+
+    let picker = '';
+    if (type === 'tv') {
+      const real = (data.seasons || []).filter(s => s.season_number > 0).map(s => s.season_number);
+      const nums = real.length ? real : Array.from({ length: Math.min(data.number_of_seasons || 1, 30) }, (_, i) => i + 1);
+      picker = `<div class="tv-picker">
+        <label>Season<select id="detailSeason">${nums.map(s => `<option value="${s}">${s}</option>`).join('')}</select></label>
+        <label>Episode<input type="number" id="detailEpisode" value="1" min="1"></label>
+      </div>`;
+    } else if (type === 'anime') {
+      picker = `<div class="tv-picker">
+        <label>Episode<input type="number" id="detailEpisode" value="1" min="1" max="${data.episodes || 5000}"></label>
+        <label>Lang<select id="detailLang"><option value="sub">Sub</option><option value="dub">Dub</option></select></label>
+      </div>`;
+    }
+
+    $('detailsBody').innerHTML = `
+      <div class="details-poster"><img src="${getPosterUrl(data)}" alt="${escapeHtml(title)}" onerror="this.onerror=null;this.src=PLACEHOLDER"></div>
+      <div class="details-info">
+        <h2>${escapeHtml(title)}</h2>
+        <div class="details-meta">
+          <span>${year}</span>
+          ${runtime ? `<span>${runtime}</span>` : ''}
+          <span class="rating">★ ${rating}</span>
+          <span class="source">${data._source || 'unknown'}</span>
+        </div>
+        <p class="details-overview">${escapeHtml(overview)}</p>
+        <div class="provider-label">Select Provider:</div>
+        <div class="provider-grid">${providers}</div>
+        ${picker}
+        <div class="details-actions">
+          <button class="btn btn-primary" onclick="playFromDetails()">Watch Now</button>
+          <button class="btn btn-secondary" onclick="closeDetails()">Cancel</button>
+        </div>
+      </div>`;
+
+    $('detailsOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    // Prefill last watched position
+    const saved = loadHistory().find(x => x.key === historyKey({ type, source: data._source, id: data.id }));
+    if (saved && type !== 'movie') {
+      const s = $('detailSeason'); if (s) s.value = saved.season;
+      const ep = $('detailEpisode'); if (ep) ep.value = saved.episode;
     }
   }
-  if (!data) { alert('Could not load details. Try again.'); return; }
 
-  if (type === 'tv' && !data.seasons && data._source !== 'omdb') {
-    const full = await fetchTMDB(`/tv/${id}`);
-    if (full) { data.seasons = full.seasons; data.number_of_seasons = full.number_of_seasons; }
-  }
-  store[type][id] = data;
-  currentDetails = { type, id: data.id, data };
-  activeProvider = 'vidnest';
-
-  const title = data.title || 'Untitled';
-  const year = (data.release_date || '').slice(0, 4) || 'N/A';
-  const rating = data.vote_average ? Number(data.vote_average).toFixed(1) : 'N/A';
-  const runtime = data.episodes ? `${data.episodes} eps` : data.duration ? `${data.duration} min` : data.number_of_seasons ? `${data.number_of_seasons} seasons` : '';
-  const providers = type === 'anime' ? '' : `<div class="provider-label">Select Provider:</div><div class="provider-grid">${Object.keys(PROVIDERS).map(p => `<button class="provider-btn ${p === activeProvider ? 'active' : ''}" onclick="selectProvider('${p}')" data-provider="${p}">${p}</button>`).join('')}</div>`;
-
-  let picker = '';
-  if (type === 'tv') {
-    const list = (data.seasons || []).filter(s => s.season_number > 0).map(s => s.season_number);
-    const nums = list.length ? list : Array.from({ length: data.number_of_seasons || 1 }, (_, i) => i + 1);
-    picker = `<div class="tv-picker"><label>Season<select id="detailSeason">${nums.map(s => `<option value="${s}">${s}</option>`).join('')}</select></label>
-      <label>Episode<input type="number" id="detailEpisode" value="1" min="1"></label></div>`;
-  } else if (type === 'anime') {
-    picker = `<div class="tv-picker"><label>Episode<input type="number" id="detailEpisode" value="1" min="1" ${data.episodes ? `max="${data.episodes}"` : ''}></label>
-      <label>Lang<select id="detailLang"><option value="sub">Sub</option><option value="dub">Dub</option></select></label></div>`;
+  function selectProvider(name) {
+    activeProvider = name;
+    document.querySelectorAll('.provider-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.provider === name));
   }
 
-  $('detailsBody').innerHTML = `
-    <div class="details-poster"><img src="${getPosterUrl(data)}" alt="${escapeHtml(title)}" onerror="this.onerror=null;this.src=PLACEHOLDER"></div>
-    <div class="details-info">
-      <h2>${escapeHtml(title)}</h2>
-      <div class="details-meta"><span>${year}</span>${runtime ? `<span>${runtime}</span>` : ''}<span class="rating">★ ${rating}</span><span class="source">${data._source}</span></div>
-      <p class="details-overview">${escapeHtml(data.overview || 'No overview available.')}</p>
-      ${providers}${picker}
-      <div class="details-actions">
-        <button class="btn btn-primary" onclick="playFromDetails()">Watch Now</button>
-        <button class="btn btn-secondary" onclick="closeDetails()">Cancel</button>
-      </div>
-    </div>`;
-
-  $('detailsOverlay').classList.add('active');
-  document.body.style.overflow = 'hidden';
-
-  const saved = getHistoryEntry(type, data.id);
-  if (saved && type !== 'movie') {
-    const s = $('detailSeason'); if (s) s.value = saved.season;
-    const e = $('detailEpisode'); if (e) e.value = saved.episode;
+  function closeDetails() {
+    $('detailsOverlay').classList.remove('active');
+    if (!$('playerModal').classList.contains('active')) document.body.style.overflow = '';
+    currentDetails = null;
   }
-}
 
-function selectProvider(name) {
-  activeProvider = name;
-  document.querySelectorAll('.provider-btn').forEach(b => b.classList.toggle('active', b.dataset.provider === name));
-}
-
-function closeDetails() {
-  $('detailsOverlay').classList.remove('active');
-  if (!$('playerModal').classList.contains('active')) document.body.style.overflow = '';
-  currentDetails = null;
-}
-
-function playFromDetails() {
-  if (!currentDetails) return;
-  const { type, id, data } = currentDetails;
-  const np = {
-    type, id,
-    title: data.title || 'Untitled',
-    poster: getPosterUrl(data),
-    source: data._source || 'tmdb',
-    provider: activeProvider,
-    season: Number($('detailSeason')?.value) || 1,
-    episode: Number($('detailEpisode')?.value) || 1,
-    lang: $('detailLang')?.value || 'sub',
-    seasons: data.seasons || null,
-    total: data.episodes || null
-  };
-  closeDetails();
-  startPlayback(np);
-}
-
-/* ===== Watch history ===== */
-const HISTORY_KEY = 'dumpy_history';
-function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
-function saveHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 40))); } catch {} }
-const getHistoryEntry = (type, id) => loadHistory().find(x => x.key === `${type}-${id}`);
-
-function recordWatch(np) {
-  const key = `${np.type}-${np.id}`;
-  const h = loadHistory().filter(x => x.key !== key);
-  h.unshift({ ...np, key, ts: Date.now() });
-  saveHistory(h);
-  renderRecent();
-}
-function clearHistory() { if (confirm('Clear watch history?')) { saveHistory([]); renderRecent(); } }
-function removeFromHistory(key) { saveHistory(loadHistory().filter(x => x.key !== key)); renderRecent(); }
-
-function renderRecent() {
-  const h = loadHistory(), grid = $('recentGrid');
-  updateCount('recentCount', h.length);
-  if (!h.length) { grid.innerHTML = '<div class="empty-state">Nothing watched yet</div>'; return; }
-  grid.innerHTML = h.map(x => {
-    const tag = x.type === 'tv' ? `S${x.season} · E${x.episode}` : x.type === 'anime' ? `EP ${x.episode}` : 'MOVIE';
-    return `<article class="movie-card" data-key="${escapeHtml(x.key)}" role="button" tabindex="0">
-      <div class="poster-wrap">
-        <button class="remove-recent" data-remove="${escapeHtml(x.key)}" aria-label="Remove">×</button>
-        <span class="source-badge ${x.source}">${x.source}</span>
-        <img class="movie-poster" src="${x.poster || PLACEHOLDER}" alt="" loading="lazy" onerror="this.onerror=null;this.src=PLACEHOLDER">
-        <span class="resume-tag">${tag}</span>
-        <div class="play-overlay"><div class="play-btn">▶</div></div>
-      </div>
-      <div class="movie-info"><div class="movie-title">${escapeHtml(x.title)}</div>
-      <div class="movie-meta"><span>Resume</span><span>${new Date(x.ts).toLocaleDateString()}</span></div></div>
-    </article>`;
-  }).join('');
-  grid.querySelectorAll('.movie-card').forEach(card => card.addEventListener('click', e => {
-    const rm = e.target.closest('[data-remove]');
-    if (rm) { e.stopPropagation(); removeFromHistory(rm.dataset.remove); return; }
-    const entry = loadHistory().find(x => x.key === card.dataset.key);
-    if (entry) startPlayback(entry);
-  }));
-}
-
-/* ===== Playback + next episode ===== */
-function buildUrl(np) {
-  if (np.type === 'anime') return `https://vidnest.fun/anime/${np.id}/${np.episode}/${np.lang || 'sub'}`;
-  const fn = PROVIDERS[np.provider] || PROVIDERS.vidnest;
-  return np.type === 'movie' ? fn('movie', np.id) : fn('tv', np.id, np.season, np.episode);
-}
-function titleFor(np) {
-  if (np.type === 'tv') return `${np.title} S${np.season}E${np.episode}`;
-  if (np.type === 'anime') return `${np.title} Ep ${np.episode}`;
-  return np.title;
-}
-function getAdjacent(np, dir) {
-  if (!np || np.type === 'movie') return null;
-  if (np.type === 'anime') {
-    const ep = np.episode + dir;
-    return ep < 1 || (np.total && ep > np.total) ? null : { season: 1, episode: ep };
+  function playFromDetails() {
+    if (!currentDetails) return;
+    const { type, id, data } = currentDetails;
+    const np = {
+      type, id,
+      title: data.title || 'Untitled',
+      poster: getPosterUrl(data),
+      source: data._source || 'tmdb',
+      idMal: data.idMal || null,
+      provider: activeProvider,
+      season: Number($('detailSeason')?.value) || 1,
+      episode: Number($('detailEpisode')?.value) || 1,
+      lang: $('detailLang')?.value || 'sub',
+      seasons: data.seasons || null,
+      total: data.episodes || null
+    };
+    closeDetails();
+    startPlayback(np);
   }
-  const seasons = (np.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0).sort((a, b) => a.season_number - b.season_number);
-  if (!seasons.length) { const ep = np.episode + dir; return ep < 1 ? null : { season: np.season, episode: ep }; }
-  const cur = seasons.find(s => s.season_number === np.season);
-  if (dir > 0) {
-    if (cur && np.episode < cur.episode_count) return { season: np.season, episode: np.episode + 1 };
-    const next = seasons.find(s => s.season_number > np.season);
-    return next ? { season: next.season_number, episode: 1 } : null;
+
+  // ===== Watch history (Recent) =====
+  const HISTORY_KEY = 'dumpy_history';
+  const historyKey = np => `${np.type}-${np.source}-${np.id}`;
+  function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
+  function saveHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 40))); } catch {} }
+
+  function recordWatch(np) {
+    const key = historyKey(np);
+    const h = loadHistory().filter(x => x.key !== key);
+    h.unshift({ ...np, key, ts: Date.now() });
+    saveHistory(h);
+    renderRecent();
   }
-  if (np.episode > 1) return { season: np.season, episode: np.episode - 1 };
-  const prev = [...seasons].reverse().find(s => s.season_number < np.season);
-  return prev ? { season: prev.season_number, episode: prev.episode_count } : null;
-}
-function startPlayback(np) {
-  nowPlaying = { ...np };
-  recordWatch(nowPlaying);
-  openPlayer(titleFor(nowPlaying), buildUrl(nowPlaying));
-  updateEpButtons();
-}
-function playAdjacent(dir) {
-  const adj = getAdjacent(nowPlaying, dir);
-  if (adj) startPlayback({ ...nowPlaying, ...adj });
-}
-function updateEpButtons() {
-  const series = nowPlaying && nowPlaying.type !== 'movie';
-  $('prevEpBtn').style.display = series && getAdjacent(nowPlaying, -1) ? 'inline-flex' : 'none';
-  $('nextEpBtn').style.display = series && getAdjacent(nowPlaying, 1) ? 'inline-flex' : 'none';
-}
-// Best effort: only fires for embeds that post an "ended" message
-window.addEventListener('message', e => {
-  try {
-    const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-    const ev = d?.data?.event || d?.event || d?.type;
-    if (ev === 'ended' && nowPlaying && getAdjacent(nowPlaying, 1)) playAdjacent(1);
-  } catch {}
-});
+  function clearHistory() { if (confirm('Clear watch history?')) { saveHistory([]); renderRecent(); } }
+  function removeFromHistory(key) { saveHistory(loadHistory().filter(x => x.key !== key)); renderRecent(); }
 
-function openPlayer(title, url) {
-  currentUrl = url;
-  $('modalTitle').textContent = title;
-  $('playerFrame').src = url;
-  $('playerModal').classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
-function closePlayer() {
-  $('playerModal').classList.remove('active');
-  $('playerFrame').src = '';
-  document.body.style.overflow = '';
-  currentUrl = ''; nowPlaying = null;
-}
-function openInNewTab() { if (currentUrl) window.open(currentUrl, '_blank', 'noopener'); }
-function toggleFullscreen() {
-  const w = document.querySelector('.player-frame-wrap');
-  if (!document.fullscreenElement) (w.requestFullscreen || w.webkitRequestFullscreen)?.call(w);
-  else (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
-}
-
-/* ===== Quick play ===== */
-async function quickPlay() {
-  const raw = $('quickId').value.trim();
-  if (!raw) return alert('Enter an ID');
-  const type = $('quickType').value;
-  const id = /^\d+$/.test(raw) ? Number(raw) : raw;
-  const np = {
-    type, id, poster: null, source: 'tmdb',
-    title: type === 'movie' ? `Movie #${raw}` : type === 'tv' ? `TV #${raw}` : `Anime #${raw}`,
-    provider: $('quickProvider').value,
-    season: Number($('quickSeason').value) || 1,
-    episode: Number($('quickEpisode').value) || 1,
-    lang: 'sub', seasons: null, total: null
-  };
-  if (type === 'tv') {
-    const full = await fetchTMDB(`/tv/${raw}`);
-    if (full) { np.seasons = full.seasons; np.title = full.name; np.poster = full.poster_path ? IMG_BASE + full.poster_path : null; }
-  } else if (type === 'movie') {
-    const full = await fetchTMDB(`/movie/${raw}`);
-    if (full) { np.title = full.title; np.poster = full.poster_path ? IMG_BASE + full.poster_path : null; }
+  function renderRecent() {
+    const h = loadHistory(), grid = $('recentGrid');
+    updateCount('recentCount', h.length);
+    if (!h.length) { grid.innerHTML = '<div class="empty-state">Nothing watched yet</div>'; return; }
+    grid.innerHTML = h.map(x => {
+      const tag = x.type === 'tv' ? `S${x.season} · E${x.episode}` : x.type === 'anime' ? `EP ${x.episode}` : 'MOVIE';
+      return `<article class="movie-card" data-key="${escapeHtml(x.key)}" role="button" tabindex="0">
+        <div class="poster-wrap">
+          <button class="remove-recent" data-remove="${escapeHtml(x.key)}" aria-label="Remove">×</button>
+          <span class="source-badge ${x.source}">${x.source}</span>
+          <img class="movie-poster" src="${x.poster || PLACEHOLDER}" alt="" loading="lazy" onerror="this.onerror=null;this.src=PLACEHOLDER">
+          <span class="resume-tag">${tag}</span>
+          <div class="play-overlay"><div class="play-btn">▶</div></div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-title">${escapeHtml(x.title)}</div>
+          <div class="movie-meta"><span>Resume</span><span>${new Date(x.ts).toLocaleDateString()}</span></div>
+        </div>
+      </article>`;
+    }).join('');
+    grid.querySelectorAll('.movie-card').forEach(card => {
+      card.addEventListener('click', e => {
+        const rm = e.target.closest('[data-remove]');
+        if (rm) { e.stopPropagation(); removeFromHistory(rm.dataset.remove); return; }
+        const entry = loadHistory().find(x => x.key === card.dataset.key);
+        if (entry) startPlayback(entry);
+      });
+    });
   }
-  startPlayback(np);
-}
 
-/* ===== Tabs ===== */
-function switchTab(tab, keepSearch) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-  $(tab).classList.add('active');
-  const labels = { movies: 'movies', tv: 'tv shows', anime: 'anime', toprated: 'top rated', upcoming: 'upcoming', recent: 'recent' };
-  $('crumb').textContent = labels[tab] || tab;
-  if (tab === 'recent') renderRecent();
-  if (tab !== 'movies' && searchQuery) {
-    // leaving search results: restore popular movies
-    searchQuery = '';
-    $('moviesTitle').textContent = 'Popular Movies';
-    loadSection('movies', false);
-  } else if (tab === 'movies' && !keepSearch && !searchQuery) {
-    $('moviesTitle').textContent = 'Popular Movies';
+  // ===== Playback + next/prev episode =====
+  async function resolveAnimeId(np) {
+    // Embeds use AniList IDs. Convert Jikan (MAL) / Kitsu IDs when possible.
+    if (np.source === 'anilist' || np.resolvedId) return np.resolvedId || np.id;
+    let found = null;
+    if (np.source === 'jikan') {
+      const d = await fetchAniList(`query ($m: Int) { Media(idMal: $m, type: ANIME) { id } }`, { m: Number(np.id) });
+      found = d?.Media?.id;
+    } else if (np.source === 'kitsu' || np.source === 'omdb') {
+      const d = await fetchAniList(`query ($s: String) { Media(search: $s, type: ANIME) { id } }`, { s: np.title });
+      found = d?.Media?.id;
+    }
+    return found || np.id;
   }
-}
 
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if ($('playerModal').classList.contains('active')) closePlayer();
-  else if ($('detailsOverlay').classList.contains('active')) closeDetails();
-});
+  function buildUrl(np) {
+    if (np.type === 'anime') return `https://vidnest.fun/anime/${np.resolvedId || np.id}/${np.episode}/${np.lang || 'sub'}`;
+    const fn = PROVIDERS[np.provider] || PROVIDERS.vidnest;
+    if (np.type === 'movie') return fn('movie', np.id);
+    return fn('tv', np.id, np.season, np.episode);
+  }
+  function titleFor(np) {
+    if (np.type === 'tv') return `${np.title} S${np.season}E${np.episode}`;
+    if (np.type === 'anime') return `${np.title} Ep ${np.episode}`;
+    return np.title;
+  }
+
+  function getAdjacent(np, dir) {
+    if (!np || np.type === 'movie') return null;
+    if (np.type === 'anime') {
+      const ep = np.episode + dir;
+      if (ep < 1 || (np.total && ep > np.total)) return null;
+      return { season: 1, episode: ep };
+    }
+    const seasons = (np.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0).sort((a, b) => a.season_number - b.season_number);
+    if (!seasons.length) {
+      const ep = np.episode + dir;
+      return ep < 1 ? null : { season: np.season, episode: ep };
+    }
+    const cur = seasons.find(s => s.season_number === np.season);
+    if (dir > 0) {
+      if (cur && np.episode < cur.episode_count) return { season: np.season, episode: np.episode + 1 };
+      const next = seasons.find(s => s.season_number > np.season);
+      return next ? { season: next.season_number, episode: 1 } : null;
+    }
+    if (np.episode > 1) return { season: np.season, episode: np.episode - 1 };
+    const prev = [...seasons].reverse().find(s => s.season_number < np.season);
+    return prev ? { season: prev.season_number, episode: prev.episode_count } : null;
+  }
+
+  async function startPlayback(np) {
+    np = { ...np };
+    if (np.type === 'anime' && !np.resolvedId) np.resolvedId = await resolveAnimeId(np);
+    nowPlaying = np;
+    recordWatch(nowPlaying);
+    openPlayer(titleFor(nowPlaying), buildUrl(nowPlaying));
+    updateEpButtons();
+  }
+
+  function playAdjacent(dir) {
+    const adj = getAdjacent(nowPlaying, dir);
+    if (adj) startPlayback({ ...nowPlaying, ...adj });
+  }
+
+  function updateEpButtons() {
+    const series = nowPlaying && nowPlaying.type !== 'movie';
+    $('prevEpBtn').style.display = series && getAdjacent(nowPlaying, -1) ? 'inline-flex' : 'none';
+    $('nextEpBtn').style.display = series && getAdjacent(nowPlaying, 1) ? 'inline-flex' : 'none';
+  }
+
+  // Best-effort auto-next: only works for embeds that post an "ended" message
+  window.addEventListener('message', e => {
+    try {
+      const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      const ev = d?.data?.event || d?.event || d?.type;
+      if (ev === 'ended' && nowPlaying && getAdjacent(nowPlaying, 1)) playAdjacent(1);
+    } catch {}
+  });
+
+  function openPlayer(title, url) {
+    currentUrl = url;
+    $('modalTitle').textContent = title;
+    $('playerFrame').src = url;
+    $('playerModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePlayer() {
+    $('playerModal').classList.remove('active');
+    $('playerFrame').src = '';
+    document.body.style.overflow = '';
+    currentUrl = '';
+    nowPlaying = null;
+  }
+
+  function openInNewTab() { if (currentUrl) window.open(currentUrl, '_blank', 'noopener'); }
+
+  function toggleFullscreen() {
+    const wrap = document.querySelector('.player-frame-wrap');
+    if (!document.fullscreenElement) (wrap.requestFullscreen || wrap.webkitRequestFullscreen)?.call(wrap);
+    else (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+  }
+
+  // ===== Quick Play =====
+  async function quickPlay() {
+    const raw = $('quickId').value.trim();
+    const type = $('quickType').value;
+    if (!raw) return alert('Enter an ID');
+    const np = {
+      type, id: /^\d+$/.test(raw) ? Number(raw) : raw,
+      title: type === 'movie' ? `Movie #${raw}` : type === 'tv' ? `TV #${raw}` : `Anime #${raw}`,
+      poster: null, source: type === 'anime' ? 'anilist' : 'tmdb',
+      provider: $('quickProvider').value,
+      season: Number($('quickSeason').value) || 1,
+      episode: Number($('quickEpisode').value) || 1,
+      lang: 'sub', seasons: null, total: null
+    };
+    if (type === 'tv') {
+      const full = await fetchTMDB(`/tv/${raw}`);
+      if (full) { np.seasons = full.seasons; np.title = full.name; np.poster = full.poster_path ? IMG_BASE + full.poster_path : null; }
+    } else if (type === 'movie') {
+      const full = await fetchTMDB(`/movie/${raw}`);
+      if (full) { np.title = full.title; np.poster = full.poster_path ? IMG_BASE + full.poster_path : null; }
+    } else {
+      const d = await fetchAniList(`query ($id: Int) { Media(id: $id) { ${ANI_FIELDS} } }`, { id: Number(raw) });
+      if (d?.Media) { const a = normalizeAnime(d.Media, 'anilist'); np.title = a.title; np.poster = a.poster_path; np.total = a.episodes; }
+    }
+    startPlayback(np);
+  }
+
+  // ===== Tabs =====
+  function switchTab(tabName, keepSearch) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sidebar .nav-item').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.mobile-nav button').forEach(t => t.classList.remove('active'));
+
+    $(tabName).classList.add('active');
+    document.querySelector(`.sidebar .nav-item[data-tab="${tabName}"]`)?.classList.add('active');
+    document.querySelector(`.mobile-nav button[data-tab="${tabName}"]`)?.classList.add('active');
+
+    const labels = { movies: 'movies', tv: 'tv shows', anime: 'anime', toprated: 'top rated', upcoming: 'upcoming', recent: 'recent' };
+    $('crumb').textContent = labels[tabName] || tabName;
+
+    if (tabName === 'recent') renderRecent();
+
+    if (tabName !== 'movies' && searchQuery) {
+      searchQuery = '';
+      $('moviesTitle').textContent = 'Popular Movies';
+      loadSection('movies', false);
+    } else if (tabName === 'movies' && !keepSearch && !searchQuery) {
+      $('moviesTitle').textContent = 'Popular Movies';
+    }
+  }
+
+  // ===== Keyboard shortcuts =====
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if ($('playerModal').classList.contains('active')) closePlayer();
+      else if ($('detailsOverlay').classList.contains('active')) closeDetails();
+    }
+  });
 </script>
 </body>
 </html>
